@@ -1,4 +1,4 @@
-
+// FoxGPT deployment
 export default {
   async fetch(request, env) {
     const cors = {
