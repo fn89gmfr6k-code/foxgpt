@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoxGPT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:25px;text-align:center;border-bottom:1px solid #333}
+.logo{font-size:35px;font-weight:bold;color:#ff7518}
+.logo span{color:white}
+main{max-width:600px;margin:auto;padding:20px}
+h2{text-align:center;margin-top:45px}
+p{text-align:center;color:#aaa}
+#chat{height:48vh;overflow:auto;padding:12px}
+.msg{padding:13px;margin:10px 0;border-radius:14px;background:#252525;white-space:pre-wrap}
+.user{background:#71340f;text-align:right}
+form{display:flex;gap:8px;position:sticky;bottom:10px}
+input{flex:1;min-width:0;padding:15px;border:1px solid #444;border-radius:12px;background:#222;color:white}
+button{background:#ff7518;color:white;border:0;border-radius:12px;padding:14px;font-weight:bold}
+</style>
+</head>
+<body>
+<header><div class="logo">🦊 FOX<span>GPT</span></div></header>
+<main>
+<h2>Привет! Я FoxGPT</h2>
+<p>Твой собственный ИИ-проект</p>
+<div id="chat"></div>
+<form id="form">
+<input id="message" placeholder="Напиши сообщение..." autocomplete="off">
+<button>➤</button>
+</form>
+</main>
+<script>
+const form=document.getElementById('form');
+const input=document.getElementById('message');
+const chat=document.getElementById('chat');
+form.addEventListener('submit',e=>{
+e.preventDefault();
+const value=input.value.trim();
+if(!value)return;
+const div=document.createElement('div');
+div.className='msg user';
+div.textContent=value;
+chat.appendChild(div);
+input.value='';
+const reply=document.createElement('div');
+reply.className='msg';
+reply.textContent='Привет! Я FoxGPT. Сейчас мы создаём мой ИИ-мозг. 🦊';
+chat.appendChild(reply);
+chat.scrollTop=chat.scrollHeight;
+});
+</script>
+</body>
+</html>
