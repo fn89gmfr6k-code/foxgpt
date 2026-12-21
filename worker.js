@@ -1,9 +1,9 @@
-// FoxGPT deployment
+
 export default {
   async fetch(request, env) {
     const cors = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
@@ -11,12 +11,32 @@ export default {
       return new Response(null, { headers: cors });
     }
 
+    if (request.method === "GET") {
+      return new Response("FoxGPT is alive! 🦊", {
+        headers: cors
+      });
+    }
+
     if (request.method !== "POST") {
-      return new Response("FoxGPT is alive!", { headers: cors });
+      return new Response("Method not allowed", {
+        status: 405,
+        headers: cors
+      });
     }
 
     try {
       const { message } = await request.json();
+
+      if (!message || typeof message !== "string") {
+        return Response.json(
+          { error: "Напиши сообщение" },
+          { status: 400, headers: cors }
+        );
+      }
+
+      if (!env.GIGACHAT_AUTH_KEY) {
+        throw new Error("GIGACHAT_AUTH_KEY отсутствует");
+      }
 
       const auth = await fetch(
         "https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
@@ -32,7 +52,10 @@ export default {
       );
 
       const authData = await auth.json();
-      if (!auth.ok) throw new Error("GigaChat authorization failed");
+
+      if (!auth.ok) {
+        throw new Error("Ошибка авторизации GigaChat");
+      }
 
       const answer = await fetch(
         "https://gigachat.devices.sberbank.ru/api/v1/chat/completions",
@@ -44,13 +67,18 @@ export default {
           },
           body: JSON.stringify({
             model: "GigaChat",
-            messages: [{ role: "user", content: message }]
+            messages: [
+              { role: "user", content: message }
+            ]
           })
         }
       );
 
       const data = await answer.json();
-      if (!answer.ok) throw new Error("GigaChat request failed");
+
+      if (!answer.ok) {
+        throw new Error("Ошибка ответа GigaChat");
+      }
 
       return Response.json({
         reply: data.choices?.[0]?.message?.content || "Нет ответа"
@@ -58,8 +86,11 @@ export default {
 
     } catch (error) {
       return Response.json({
-        error: "Ошибка подключения к ИИ"
-      }, { status: 500, headers: cors });
+        error: error.message || "Ошибка подключения к ИИ"
+      }, {
+        status: 500,
+        headers: cors
+      });
     }
   }
 };
