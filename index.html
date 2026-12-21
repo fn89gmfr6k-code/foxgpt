@@ -52,6 +52,54 @@ reply.textContent='Привет! Я FoxGPT. Сейчас мы создаём м�
 chat.appendChild(reply);
 chat.scrollTop=chat.scrollHeight;
 });
+<script>
+const form = document.getElementById('form');
+const input = document.getElementById('message');
+const chat = document.getElementById('chat');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const value = input.value.trim();
+  if (!value) return;
+
+  const user = document.createElement('div');
+  user.className = 'msg user';
+  user.textContent = value;
+  chat.appendChild(user);
+
+  input.value = '';
+
+  const reply = document.createElement('div');
+  reply.className = 'msg';
+  reply.textContent = 'FoxGPT думает... 🦊';
+  chat.appendChild(reply);
+
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch(
+      'https://foxgpt.fn89gmfr6k.workers.dev',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: value })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Ошибка сервера');
+    }
+
+    reply.textContent = data.reply || 'Нет ответа от ИИ';
+  } catch (error) {
+    reply.textContent = 'Ошибка подключения: ' + error.message;
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+});
 </script>
-</body>
-</html>
